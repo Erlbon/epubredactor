@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-28#02 -- redactor_common 2026-11-28-01
+
+- The family's shared library moves to 2026-11-28-01 (one pin across the family). It brings the fixes from its
+  code review: a lookup that fails on one book shows the error on that row instead of losing the whole batch, and
+  the overwrite review reads enum fields by their value.
+
 ## 2026-11-28#01 -- Google Books searches use Google's own filter form
 
 - **Title, author and publisher filters are joined with a space.** The search sent a literal "+" between
