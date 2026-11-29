@@ -1,5 +1,7 @@
 # The ƎPUB Redactor
 
+**Screenshots and downloads:** [erlbon.github.io/epubredactor](https://erlbon.github.io/epubredactor/)
+
 *(That's a genuinely-turned "E" — the reversed-E character, styled to riff
 on "EPUB". The window icon uses an actual 180°-rotated E, since icons can
 do real image rotation where window-title text is stuck with whatever
