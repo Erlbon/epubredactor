@@ -2,6 +2,10 @@
 
 **Screenshots and downloads:** [erlbon.github.io/epubredactor](https://erlbon.github.io/epubredactor/)
 
+**Download:** [latest release](https://github.com/Erlbon/epubredactor/releases/latest) for Windows (installer, or one exe to run from anywhere) and Linux (x86_64).
+
+**Status:** released since 2026-09-04 and updated often; what changed in each release is in [CHANGELOG.md](CHANGELOG.md). The full test suite runs before every push.
+
 *(That's a genuinely-turned "E" — the reversed-E character, styled to riff
 on "EPUB". The window icon uses an actual 180°-rotated E, since icons can
 do real image rotation where window-title text is stuck with whatever
@@ -12,9 +16,7 @@ for Kobo e-readers. UX is modeled on **mp3tag**: load a folder of books into
 a table, select several at once, and apply the same field changes to all of
 them in one go.
 
-> **Early development notice** — shown once each time the app starts:
-> please keep copies of the files you're working with before editing them.
-> No guarantees.
+> Keep copies of the files you work with, as with any tool that edits them. There is no warranty (GPL-3.0).
 
 ## Features
 
