@@ -151,3 +151,34 @@ def test_plain_rename_still_works_with_a_library_root_set(tmp_path, monkeypatch)
     window.open_rename_dialog()
     assert os.path.exists(tmp_path / "Test Book.epub") and not os.path.exists(a)
     assert not (tmp_path / "library").exists()
+
+
+def test_rename_and_export_never_replace_a_file_that_appeared_after_the_preview(tmp_path, monkeypatch):
+    window, (a,) = _window(tmp_path, "a.epub")
+    taken = tmp_path / "taken.epub"
+    taken.write_bytes(b"someone else's file")
+    said = []
+    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *args, **kw: said.append(str(args[2]))))
+    for export in (True, False):
+        window.perform_rename_export([(window.books[0], a, str(taken))], export)
+        assert taken.read_bytes() == b"someone else's file"
+        assert os.path.exists(a) and window.books[0].path == a
+    assert len(said) == 2 and all("already exists" in text for text in said)
+
+
+def test_remove_from_list_asks_before_it_drops_unsaved_changes(tmp_path, monkeypatch):
+    window, _paths = _window(tmp_path, "a.epub", "b.epub")
+    asked = []
+    answer = [NO]
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *args, **kw: (asked.append(args[2]), answer[0])[1]))
+    window.books[0].apply_metadata({"title": "Not saved yet"})
+    window.table.selectRow(0)
+    window.remove_selected()
+    assert len(window.books) == 2 and len(asked) == 1
+    answer[0] = YES
+    window.table.selectRow(0)
+    window.remove_selected()
+    assert len(window.books) == 1 and len(asked) == 2
+    window.table.selectRow(0)
+    window.remove_selected()  # no unsaved changes: no question
+    assert not window.books and len(asked) == 2

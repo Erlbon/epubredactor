@@ -132,8 +132,8 @@ class PolishBookDialog(OwnedDialog):
 
         info = QLabel(
             f"Applies to {len(self.eligible_books)} of {len(self.all_books)} selected book(s) "
-            "via your Calibre installation's ebook-polish tool. This works directly on the "
-            "file on disk -- a real file change, not staged like other edits in this app."
+            "with Calibre's ebook-polish tool. Polishing changes the files on disk at once, "
+            "without File > Save All. With \"Polish files in place\", the originals go to the Recycle Bin."
         )
         info.setWordWrap(True)
         layout.addWidget(info)

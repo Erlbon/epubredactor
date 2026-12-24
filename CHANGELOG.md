@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-24#01 -- the guide and the program texts in plain English
+
+- **README.md is now a user guide.** It says before each risky step what happens to your files, and how to get them
+  back. The developer notes are in `docs/DEVELOPING.md`.
+- **The About text is shorter** and in plain English.
+- **Save All says that it keeps no copy of the old files.** To keep the originals, use File > Save As.
+- **The questions and texts of the repairs, Polish Book, Send to Kobo and Compress Images are clearer.** They say what
+  happens to the old file and if Undo works.
+- **Some texts named a menu that does not exist.** They now name the correct one, for example
+  Tools > Preferences > Tools and Paths for the Calibre folder.
+- **Remove from List asks first** if a book has changes that you did not save. Before, those changes were lost without a
+  question.
+- **Rename / Export / Move never replaces a file.** Before, an export could replace a file that appeared in the folder after
+  the preview. On Linux, a rename could do the same. Now the program leaves that file alone and tells you.
+
 ## 2026-12-11#01 -- the erlbon logo in the About box
 
 - **The About box has a bottom row**: "made by erlbon" on the left and the erlbon logo in the right corner. Both open

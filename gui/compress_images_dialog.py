@@ -63,11 +63,10 @@ class CompressImagesDialog(OwnedDialog):
         layout = QVBoxLayout(self)
 
         warning = QLabel(
-            "Re-encodes every JPEG image at the quality below, replacing the original "
-            "bytes -- this permanently reduces image quality to shrink the archive. "
-            "Separate from Polish Book's lossless image compression, which never loses "
-            "quality but saves much less. Undo covers this in-session; the quality loss "
-            "is real once saved. Review carefully before continuing."
+            "Choose the quality with care. This makes every JPEG image smaller and reduces its "
+            "quality. Edit > Undo takes it back only until you refresh the list or close the "
+            "program. After that, a saved book cannot get the old images back. To make images smaller without a loss of quality, use "
+            "Polish Book. It saves much less space."
         )
         warning.setWordWrap(True)
         warning.setStyleSheet("color: #b45309; font-size: 11px;")

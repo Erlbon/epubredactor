@@ -172,7 +172,7 @@ def run_convert(args: argparse.Namespace, out: Output) -> int:
                 if tool is None:
                     raise CliError(
                         "Calibre's ebook-convert was not found. Install Calibre (calibre-ebook.com) or set its folder "
-                        "in the app (Tools > Calibre).", EXIT_PARTIAL,
+                        "in the app (Tools > Preferences > Tools and Paths).", EXIT_PARTIAL,
                     )
             taken.add(os.path.normcase(target))
             try:

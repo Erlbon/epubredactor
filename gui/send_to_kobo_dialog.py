@@ -83,7 +83,8 @@ class SendToKoboDialog(OwnedDialog):
 
         self.replace_cb = QCheckBox("Replace a book with the same file name already on the Kobo")
         self.replace_cb.setToolTip(
-            "Ticked: the copy on the Kobo is replaced by this one (sending an edited book again).\n"
+            "Ticked: this book replaces the copy on the Kobo (use it to send an edited book again). "
+            "The old copy is not kept.\n"
             "Unticked: such a book is skipped and the Kobo's copy is left alone."
         )
         self.replace_cb.setChecked(True)

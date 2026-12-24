@@ -69,6 +69,7 @@ from core.genres import add_genres
 from core import perf_log
 from core.languages import is_blank_or_unknown_language
 from core.rename_pattern import DEFAULT_PATTERN, PLACEHOLDERS, placeholder_values, unique_path
+from redactor_common.core.move_plan import execute_move
 from redactor_common.core.rename_pattern import validate_filename_stem
 from core.sigil_tools import DOWNLOAD_URL as SIGIL_DOWNLOAD_URL
 from core.calibre_tools import find_install_dir as find_calibre_install_dir
@@ -875,8 +876,8 @@ class MainWindow(QMainWindow):
             MenuAction(
                 "page_headers", "Remove Running &Headers and Page Numbers…", self.open_page_headers_dialog,
                 tooltip="For scanned books: removes the printed page headers and numbers that ended up in the text "
-                        "and rejoins the sentences a page break cut in two. Only books where the headers prove "
-                        "themselves are listed.",
+                        "and rejoins the sentences a page break cut in two. A book is listed only if a heading "
+                        "repeats and the page numbers rise through the whole book.",
             ),
             MenuAction(
                 "strip_description_html", "&Strip HTML from Description…",
@@ -1272,9 +1273,9 @@ class MainWindow(QMainWindow):
             reply = QMessageBox.question(
                 self, "Unsaved changes",
                 f"{len(dirty_books)} of the selected book(s) have unsaved changes in this app. "
-                "Sigil edits the file on disk directly -- if you save there and then Save here "
-                "too, whichever you save last overwrites the other's changes.\n\n"
-                "Save here first (recommended), or continue anyway?",
+                "Sigil opens the file as it is on disk, without those changes. If you save in both "
+                "programs, the last save overwrites the other.\n\n"
+                "Open in Sigil anyway? To save first (recommended), choose No, then File > Save All.",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
@@ -3013,7 +3014,17 @@ class MainWindow(QMainWindow):
         if not to_remove:
             self.status.showMessage("Remove from List: select the books to remove first.", 6000)
             return
+        # Unsaved edits live only in memory: removing the row loses them (the sister apps ask too).
+        # Text typed in the panel but not applied counts too; it is not applied here, so Undo gets no entry for it.
         remove_ids = {id(b) for b in to_remove}  # O(N), not O(N*M)
+        pending = self.tag_panel.pending_edits()
+        typed = any(
+            (getattr(b.metadata, key, "") or "") != value
+            for b in self.tag_panel.current_books() if id(b) in remove_ids and not b.load_error
+            for key, value in pending.items()
+        )
+        if (typed or any(b.dirty for b in to_remove)) and not self._confirm_discard("remove these books from the list"):
+            return
         self.books = [b for b in self.books if id(b) not in remove_ids]
         self._rebuild_table()
         self._refresh_status()
@@ -3171,7 +3182,7 @@ class MainWindow(QMainWindow):
             self.status.showMessage("Refresh List: nothing is loaded yet. Open a folder or files first.", 6000)
             return
         if self._has_unsaved_changes() and not self._confirm_discard(
-            "refresh the list (discarding unsaved changes)"
+            "refresh the list"
         ):
             return
 
@@ -3306,10 +3317,10 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Overwrite original files?",
-            f"This will overwrite {len(dirty_books)} original EPUB file(s) in place.\n"
+            f"This overwrites {len(dirty_books)} original EPUB file(s). The program keeps no copy of the old files.\n"
             + (f"{previously_failed} changed book(s) that failed to save earlier are skipped.\n"
                if previously_failed else "")
-            + "This cannot be undone. Continue?",
+            + "To keep the originals, choose No and use File > Save As. Continue?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply != QMessageBox.StandardButton.Yes:
@@ -3531,6 +3542,8 @@ class MainWindow(QMainWindow):
             book, old_path, new_path = item
             try:
                 if export:
+                    if os.path.lexists(new_path):  # it appeared after the preview
+                        raise FileExistsError(new_path)
                     book.save(new_path)
                 else:
                     if os.path.normcase(os.path.abspath(old_path)) == os.path.normcase(os.path.abspath(new_path)):
@@ -3539,10 +3552,12 @@ class MainWindow(QMainWindow):
                     if book.dirty:
                         book.save()  # embed current metadata before renaming
                     previous = book.path
-                    os.rename(book.path, new_path)
+                    execute_move(book.path, new_path)  # never overwrites, also not on Linux
                     book.path = new_path
                     renamed.append((previous, new_path))
                 succeeded += 1
+            except FileExistsError:
+                errors.append(f"{os.path.basename(old_path)}: {os.path.basename(new_path)} already exists. Nothing was replaced.")
             except (EpubError, OSError) as exc:
                 errors.append(f"{os.path.basename(old_path)}: {exc}")
             except Exception:  # noqa: BLE001 - one bad book must not abort the batch (as in _save_books)
@@ -4000,8 +4015,8 @@ class MainWindow(QMainWindow):
             return
         from core.page_headers import apply_page_furniture
 
-        # Not on the Undo stack, like the other structural repairs: nothing is written until the books are saved,
-        # and the original then goes to the Recycle Bin.
+        # Not on the Undo stack, like the other structural repairs: nothing is written until the books are saved.
+        # Save All then overwrites the file and keeps no copy.
         affected_books = [target_books[i] for i in plans]
         for i, plan in plans.items():
             apply_page_furniture(target_books[i], plan)
@@ -4404,7 +4419,7 @@ class MainWindow(QMainWindow):
         enabled = app_settings.load_blank_language_default_enabled()
         self.set_default_language_act.setEnabled(enabled)
         self.set_default_language_act.setToolTip(
-            "" if enabled else "Disabled in Preferences → Language"
+            "" if enabled else "This command is off. Turn it on in Tools > Preferences > Language."
         )
 
     def set_blank_languages_to_default(self) -> None:
@@ -4921,8 +4936,8 @@ class MainWindow(QMainWindow):
                 self, "Performance Logging Enabled",
                 "Timing details for table rebuilds and saves will be appended to:\n\n"
                 f"{perf_log.log_path()}\n\n"
-                "Reproduce the slow operation now, then use Settings → Open "
-                "Performance Log File… to find it.",
+                "Do the slow operation again now. Then use Tools > Open "
+                "Performance Log… to find the file.",
             )
 
     def open_perf_log_file(self) -> None:
@@ -4930,8 +4945,8 @@ class MainWindow(QMainWindow):
         if not os.path.isfile(path):
             QMessageBox.information(
                 self, "No Log Yet",
-                "No performance log exists yet. Enable Settings → Enable Performance "
-                "Logging first, then reproduce the slow operation.",
+                "There is no performance log yet. Tick Tools > Enable Performance "
+                "Logging first, then do the slow operation again.",
             )
             return
         reveal_in_file_manager(path)
@@ -4977,7 +4992,7 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Unsaved changes",
-            f"You have unsaved changes. Are you sure you want to {action_desc}?",
+            f"You have unsaved changes. If you continue, they are lost.\n\nDo you want to {action_desc}?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         return reply == QMessageBox.StandardButton.Yes

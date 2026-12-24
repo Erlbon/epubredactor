@@ -320,9 +320,8 @@ class TagPanel(QWidget):
             elif key == "authors_str":
                 autofill_btn = self._build_field_button(
                     "Guess \"First Last\" from the Author Sort field below "
-                    "(splits on the first comma in each entry -- the exact "
-                    "inverse of that field's own guess button, so it won't "
-                    "be right wherever that one wasn't)",
+                    "(splits each name at its first comma -- check the "
+                    "result, it is not right for every name)",
                     glyph="\u25b2",  # points up -- pulls its value from the field below
                 )
                 autofill_btn.clicked.connect(self._on_autofill_authors_from_sort)
@@ -330,8 +329,8 @@ class TagPanel(QWidget):
             elif key == "author_sort_str":
                 autofill_btn = self._build_field_button(
                     "Guess \"Last, First\" from the Author(s) field above "
-                    "(splits on the last space in each name -- check the "
-                    "result, it won't be right for every name)"
+                    "(splits each name at its last space -- check the "
+                    "result, it is not right for every name)"
                 )
                 autofill_btn.clicked.connect(self._on_autofill_author_sort)
                 self._fields_grid.addWidget(self._add_extra(key, autofill_btn), row, 3)

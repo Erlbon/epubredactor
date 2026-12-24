@@ -24,7 +24,8 @@ def add_validate_parser(sub) -> None:
     parser = sub.add_parser(
         "validate", help="check the EPUB structure, optionally fix it",
         description="List the structural issues of each EPUB. With --fix, the issues that can be repaired "
-                    "automatically are fixed and the book is saved in place.",
+                    "automatically are fixed and the book is saved in place (it overwrites the file and keeps no copy; "
+                    "preview with -n).",
     )
     add_path_arguments(parser)
     parser.add_argument("--fix", action="store_true", help="repair the fixable issues and save the book")

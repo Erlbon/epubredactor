@@ -1,28 +1,53 @@
-Redact; "To gather or organize works or ideas into a unified whole; to collect, order, or write in a written document or to put into a particular written form." (obsolete form).
+**Redact:** to put something into a particular written form. (An old meaning of the word: to collect and arrange works or ideas into one whole.)
 
-### What
+### What it is
 
-This is a utility program written to cover my own modest needs, but I hope that it can find some use for other ebook collectors (hi, fellow /r/datacurators!).  
+The ƎPUB Redactor (EPUB Redactor) is a desktop program for Windows and Linux. It edits the metadata of many EPUB books at the same time. It was made to prepare books for Kobo e-readers.
 
-The Epub Redactor is (for now) a Windows GUI tool for bulk-editing EPUB metadata, built for prepping books for Kobo e-readers; just load a folder of books into a table, select several at once, and apply the same field changes to all of them in one go. The UX is modeled on the program mp3tag.  It also borrows additional functionality from Calibre, if you have that installed.
+You open a folder of books in a table, select some, and change them together. With Calibre installed, it can also convert other formats and look up metadata.
 
-### Why
+> **Warning:** Keep a copy of your books in another place. **File > Save All** overwrites the original files and keeps no copy of them. **Edit > Redact** sends the originals to the Recycle Bin (Trash on Linux), and you can restore them from there.
 
-The challenge with curating epub files, is that most available utilities are outdated and only made for editing file-by-file, which is tiresome once you have an entire series of books on your hands. The only complete tool on the market is [Calibre](https://calibre-ebook.com/), which forces you to import all books into its internal database for processing, instead of editing your files in your existing folder locations. 
+### Why it was made
 
-The Epub Redactor handles this in a cheeky way; for a lot of the more advanced functionality, it requires Calibre to be installed and configured on your local machine, and simply uses that for background functionality. So you get access to Calibre format conversion and metadata scraping, but in a more practical UX.
+Many EPUB tools are old, and they edit one file at a time. That takes too long for a whole series of books.
 
-If you find the interface familiar, you are probably already familiar with the magnificent program [MP3Tag by Florian Heidenreich](https://www.mp3tag.de/en/), which does for mp3 files what I want this to do for epub files.  If you use mp3tag, I strongly suggest that you donate a small amount for its use, especially if you are borrowing the UX layout like I did. 
+[Calibre](https://calibre-ebook.com/) is the most complete tool. But it copies all your books into its own library first. The EPUB Redactor edits the files in the folders where you keep them.
 
-### How
+For format conversion and some lookups, it uses the Calibre on your computer. So you get those functions without a Calibre library.
 
-This program is coded using Claude AI. You might hate AI, but in the hands of any reasonably competent programmer, it is a great tool. The time spent on writing code is now actually spent on QA, testing functionality and edge cases. The concept which I fed into Claude is mine, and has been mine for over 10 years; I have just never trusted AI coding to be of high enough quality to do it before now.
+The table and the side panel follow the design of [Mp3tag by Florian Heidenreich](https://www.mp3tag.de/en/). Mp3tag does for MP3 files what this program does for EPUB files. If you use Mp3tag, please give its author a donation.
 
-I've included the program code, the changelogs, and just about everything except the prompts, but if you are very curious, those too can be provided for further examination. 
-If you feel like getting your pitchfork ready, just don't use it. It's that simple. On the other side of the coin, small changes are very quick to implement if there is something that would improve your workflow. 
+### How it was made
 
-### History of tag changes (opt-in)
+The idea and the design are the author's own, and more than 10 years old. The code is written with Claude AI. The author uses the time saved for testing, also of unusual cases.
 
-Tools > History can undo a Save or a Redact later, even after the program was closed, by writing a field's old text back. It is opt-in and off by default: nothing is recorded until you switch on "Keep a history of tag changes" under Tools > Preferences > History. It keeps the old and new text of changed metadata fields (never covers) for the last 90 days, at most 50,000 changes, in `epubredactor_journal.jsonl` next to the settings file. The command line follows the same setting: when it is off, `set`, `validate --fix` and `redact` record nothing. You can switch it off again, or delete the file from the same Preferences page. A book's history follows it when it is renamed or moved (in the program, by Redact, or on the command line), and the on/off setting travels with File > Export / Import Settings: importing a file that has it on turns recording on only if you leave that section ticked.
+The program code and the full list of changes are public. The prompts are not included, but you can ask for them. If you do not want to use a program made with AI, do not use this one.
+
+Small changes are often quick to make. If you miss something, [open an issue](https://github.com/Erlbon/epubredactor/issues).
+
+### History of tag changes
+
+**Tools > History…** can take back a Save or a Redact later, also after you closed the program. It writes the old text of a field back to the file.
+
+History is off by default, and it records nothing while it is off. To switch it on:
+
+1. Choose **Tools > Preferences…** and open the **History** page.
+2. Tick **Keep a history of tag changes**.
+
+What it does:
+
+- It keeps the old and new text of each changed field. It does not keep covers.
+- It keeps up to 50,000 changes, for up to 90 days.
+- The record is `epubredactor_journal.jsonl`, next to the settings file.
+- The command line follows the same setting. While it is off, `set`, `validate --fix` and `redact` record nothing.
+- It follows a book that you rename or move in the program, with Redact, or on the command line.
+- **File > Export Settings…** includes the setting. When you import a file that has it on, recording starts, unless you untick that part.
+
+> **Warning:** Think before you click **Delete History…** on the same page. The record goes to the Recycle Bin. After that, **Tools > History…** cannot restore older changes.
+
+### Help
+
+The full guide is on [GitHub](https://github.com/Erlbon/epubredactor#readme).
 
 Pubocyno, August 2026
