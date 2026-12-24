@@ -54,11 +54,11 @@ class PageHeadersDialog(OwnedDialog):
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
         intro = QLabel(
-            f"Looks at {len(self.books)} book(s) for the page furniture a scan-and-OCR conversion leaves in the text: "
+            f"Looks in {len(self.books)} book(s) for printed page headers that a scan left in the text: "
             "running headers (\"30 BOOK TITLE\", \"CHAPTER TITLE 33\"), page numbers and the empty paragraphs around "
-            "them. Only a book where the headers prove themselves (a repeating heading and page numbers that rise "
-            "through the whole book) is listed. Nothing is written until you save; Save then rewrites the book in "
-            "place (the previous content is not kept, so check the preview: this cannot be undone after saving)."
+            "them. A book is listed only if a heading repeats and the page numbers rise through the whole book. "
+            "Check the preview before you apply: Edit > Undo does not cover this. Nothing is written until you save. "
+            "Save All then rewrites the book in place and keeps no copy of the old text."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -124,7 +124,7 @@ class PageHeadersDialog(OwnedDialog):
             self.table.selectRow(0)
             self.status_label.setText(f"{len(self._rows)} book(s) would be cleaned.")
         else:
-            self.status_label.setText("No book has running headers or page numbers that could be proved.")
+            self.status_label.setText("No book has clear running headers or page numbers.")
         self._ok_button.setEnabled(bool(self._rows))
 
     def _show_examples(self) -> None:

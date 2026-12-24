@@ -63,12 +63,11 @@ class NavRepairDialog(OwnedDialog):
         layout.addWidget(self.table, 1)
 
         warning = QLabel(
-            "Removes broken <guide> references (the files they pointed to are already "
-            "gone from the archive either way) and any file present in the archive but "
-            "not referenced by any manifest item. Doesn't touch reading-order content, "
-            "any file an item still points to, or a file a stylesheet or page still uses "
-            "(a font or picture missing from the manifest is kept: readers load it anyway). "
-            "Review carefully before continuing."
+            "Check the list before you continue. This removes <guide> references to files that "
+            "are not in the book, and files in the book that no manifest item refers to. It keeps "
+            "the chapters, and every font or picture that a stylesheet or page uses. Edit > Undo "
+            "does not cover this. The book on disk changes when you save, and the program keeps "
+            "no copy of the old file."
         )
         warning.setWordWrap(True)
         warning.setStyleSheet("color: #b45309; font-size: 11px;")

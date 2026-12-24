@@ -31,11 +31,11 @@ def add_headers_parser(sub) -> None:
     parser = sub.add_parser(
         "headers", help="find and remove running headers and page numbers left by a scan",
         description="List the books whose text still carries printed page headers and page numbers (a scan-and-OCR "
-                    "leftover), and with --fix remove them and rejoin the sentences a page break cut in two. Only a "
-                    "book whose headers prove themselves is touched.",
+                    "leftover), and with --fix remove them and rejoin the sentences a page break cut in two. A book "
+                    "is changed only if a heading repeats and the page numbers rise through the whole book.",
     )
     add_path_arguments(parser)
-    parser.add_argument("--fix", action="store_true", help="remove the page furniture and save the book in place (the original goes to the Recycle Bin or --trash-dir)")
+    parser.add_argument("--fix", action="store_true", help="remove the headers and page numbers and save the book in place (the original goes to the Recycle Bin or --trash-dir)")
     parser.add_argument("--no-join", action="store_true", help="only remove the headers; leave the sentences a page break cut in two as they are")
     parser.add_argument("--trash-dir", metavar="FOLDER", help="with --fix: move originals here instead of the Recycle Bin")
     parser.add_argument("-n", "--dry-run", action="store_true", help="with --fix: only report what would be removed, change nothing")

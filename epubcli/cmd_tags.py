@@ -63,8 +63,8 @@ def run_info(args: argparse.Namespace, out: Output) -> int:
 def add_set_parser(sub) -> None:
     parser = sub.add_parser(
         "set", help="change metadata fields",
-        description="Set or empty metadata fields and save each EPUB in place. Several authors or genres are "
-                    "separated by \";\".",
+        description="Set or empty metadata fields and save each EPUB in place (it overwrites the file and keeps no "
+                    "copy; preview with -n). Several authors or genres are separated by \";\".",
     )
     add_path_arguments(parser)
     parser.add_argument("-s", "--set", dest="assignments", action="append", default=[], metavar="FIELD=VALUE",

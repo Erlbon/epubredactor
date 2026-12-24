@@ -65,10 +65,9 @@ class AuthorSortDialog(OwnedDialog):
         layout.addWidget(QLabel(f"Applies to {len(self.books)} book(s)."))
 
         caveat = QLabel(
-            "Naive guess, per semicolon-separated author -- splits each name on "
-            "its last space (or each entry on its first comma, in reverse). "
-            "Review before applying: compound surnames, single names, and "
-            "non-Western name order will come out wrong."
+            "This is only a guess. It splits each name at its last space, or in reverse at its "
+            "first comma. Check the list before you apply. Surnames of two words, single names "
+            "and names with the family name first come out wrong."
         )
         caveat.setWordWrap(True)
         caveat.setStyleSheet("color: gray; font-size: 11px;")

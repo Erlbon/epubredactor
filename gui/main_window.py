@@ -875,8 +875,8 @@ class MainWindow(QMainWindow):
             MenuAction(
                 "page_headers", "Remove Running &Headers and Page Numbers…", self.open_page_headers_dialog,
                 tooltip="For scanned books: removes the printed page headers and numbers that ended up in the text "
-                        "and rejoins the sentences a page break cut in two. Only books where the headers prove "
-                        "themselves are listed.",
+                        "and rejoins the sentences a page break cut in two. A book is listed only if a heading "
+                        "repeats and the page numbers rise through the whole book.",
             ),
             MenuAction(
                 "strip_description_html", "&Strip HTML from Description…",
@@ -1272,9 +1272,9 @@ class MainWindow(QMainWindow):
             reply = QMessageBox.question(
                 self, "Unsaved changes",
                 f"{len(dirty_books)} of the selected book(s) have unsaved changes in this app. "
-                "Sigil edits the file on disk directly -- if you save there and then Save here "
-                "too, whichever you save last overwrites the other's changes.\n\n"
-                "Save here first (recommended), or continue anyway?",
+                "Sigil opens the file as it is on disk, without those changes. If you save in both "
+                "programs, the last save overwrites the other.\n\n"
+                "Open in Sigil anyway? To save first (recommended), choose No, then File > Save All.",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
@@ -3171,7 +3171,7 @@ class MainWindow(QMainWindow):
             self.status.showMessage("Refresh List: nothing is loaded yet. Open a folder or files first.", 6000)
             return
         if self._has_unsaved_changes() and not self._confirm_discard(
-            "refresh the list (discarding unsaved changes)"
+            "refresh the list"
         ):
             return
 
@@ -3306,10 +3306,10 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Overwrite original files?",
-            f"This will overwrite {len(dirty_books)} original EPUB file(s) in place.\n"
+            f"This overwrites {len(dirty_books)} original EPUB file(s). The program keeps no copy of the old files.\n"
             + (f"{previously_failed} changed book(s) that failed to save earlier are skipped.\n"
                if previously_failed else "")
-            + "This cannot be undone. Continue?",
+            + "To keep the originals, choose No and use File > Save As. Continue?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply != QMessageBox.StandardButton.Yes:
@@ -4404,7 +4404,7 @@ class MainWindow(QMainWindow):
         enabled = app_settings.load_blank_language_default_enabled()
         self.set_default_language_act.setEnabled(enabled)
         self.set_default_language_act.setToolTip(
-            "" if enabled else "Disabled in Preferences → Language"
+            "" if enabled else "This command is off. Turn it on in Tools > Preferences > Language."
         )
 
     def set_blank_languages_to_default(self) -> None:
@@ -4921,8 +4921,8 @@ class MainWindow(QMainWindow):
                 self, "Performance Logging Enabled",
                 "Timing details for table rebuilds and saves will be appended to:\n\n"
                 f"{perf_log.log_path()}\n\n"
-                "Reproduce the slow operation now, then use Settings → Open "
-                "Performance Log File… to find it.",
+                "Do the slow operation again now. Then use Tools > Open "
+                "Performance Log… to find the file.",
             )
 
     def open_perf_log_file(self) -> None:
@@ -4930,8 +4930,8 @@ class MainWindow(QMainWindow):
         if not os.path.isfile(path):
             QMessageBox.information(
                 self, "No Log Yet",
-                "No performance log exists yet. Enable Settings → Enable Performance "
-                "Logging first, then reproduce the slow operation.",
+                "There is no performance log yet. Tick Tools > Enable Performance "
+                "Logging first, then do the slow operation again.",
             )
             return
         reveal_in_file_manager(path)
@@ -4977,7 +4977,7 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Unsaved changes",
-            f"You have unsaved changes. Are you sure you want to {action_desc}?",
+            f"You have unsaved changes. If you continue, they are lost.\n\nDo you want to {action_desc}?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         return reply == QMessageBox.StandardButton.Yes

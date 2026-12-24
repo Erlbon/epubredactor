@@ -61,10 +61,10 @@ class ManifestRebuildDialog(OwnedDialog):
         layout.addWidget(self.table, 1)
 
         warning = QLabel(
-            "This permanently removes the listed manifest entries (and any reading-order "
-            "reference to them) from each book. It cannot restore the missing files "
-            "themselves -- only clean up the broken references to them, since the files are "
-            "already gone from the archive either way. Review carefully before continuing."
+            "Check the list before you continue. This removes the listed manifest entries, and "
+            "their place in the reading order, from each book. The files themselves are already "
+            "missing, and this cannot bring them back. Edit > Undo does not cover this. "
+            "The book on disk changes when you save."
         )
         warning.setWordWrap(True)
         warning.setStyleSheet("color: #b45309; font-size: 11px;")

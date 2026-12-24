@@ -603,11 +603,11 @@ class RemovePageHeadersStep(Step):
     label = "Remove running headers and page numbers"
     dry_run_safe = True  # edits the in-memory text only
     description = (
-        "For a scanned book whose text still carries the printed page furniture (\"30 BOOK TITLE\", \"CHAPTER TITLE "
-        "33\", bare page numbers and the empty paragraphs around them), removes it and puts back together the "
-        "sentences a page break cut in two (Repair > Remove Running Headers and Page Numbers). Only a book where the "
-        "headers PROVE themselves is touched: a heading that repeats and page numbers that rise through the whole "
-        "book. Many headers are high confidence; a handful goes to Needs review. This edits the book's text, so it "
+        "For a scanned book with printed page headers in its text (\"30 BOOK TITLE\", \"CHAPTER TITLE 33\", page "
+        "numbers, and the empty paragraphs around them). Removes them and joins the sentences that a page break cut "
+        "in two (Repair > Remove Running Headers and Page Numbers). It changes a book only if a heading repeats and "
+        "the page numbers rise through the whole book. A book with many headers is changed; one with few goes to "
+        "Needs review. This edits the book's text, so it "
         "is off by default; the original goes to the Recycle Bin when the book is saved."
     )
     default_enabled = False
