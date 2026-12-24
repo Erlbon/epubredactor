@@ -38,6 +38,10 @@ def _no_windows_left_behind():
     app = QApplication.instance()
     if app is None:
         return
+    # As the app does at quit: a window deleted while its covers still decode on the pool could deadlock the run.
+    from redactor_common.gui.async_icon_cache import drain_cache_pool
+
+    drain_cache_pool()
     for widget in app.topLevelWidgets():
         widget.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)

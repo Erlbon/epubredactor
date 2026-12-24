@@ -69,6 +69,7 @@ from core.genres import add_genres
 from core import perf_log
 from core.languages import is_blank_or_unknown_language
 from core.rename_pattern import DEFAULT_PATTERN, PLACEHOLDERS, placeholder_values, unique_path
+from redactor_common.core.move_plan import execute_move
 from redactor_common.core.rename_pattern import validate_filename_stem
 from core.sigil_tools import DOWNLOAD_URL as SIGIL_DOWNLOAD_URL
 from core.calibre_tools import find_install_dir as find_calibre_install_dir
@@ -3013,7 +3014,17 @@ class MainWindow(QMainWindow):
         if not to_remove:
             self.status.showMessage("Remove from List: select the books to remove first.", 6000)
             return
+        # Unsaved edits live only in memory: removing the row loses them (the sister apps ask too).
+        # Text typed in the panel but not applied counts too; it is not applied here, so Undo gets no entry for it.
         remove_ids = {id(b) for b in to_remove}  # O(N), not O(N*M)
+        pending = self.tag_panel.pending_edits()
+        typed = any(
+            (getattr(b.metadata, key, "") or "") != value
+            for b in self.tag_panel.current_books() if id(b) in remove_ids and not b.load_error
+            for key, value in pending.items()
+        )
+        if (typed or any(b.dirty for b in to_remove)) and not self._confirm_discard("remove these books from the list"):
+            return
         self.books = [b for b in self.books if id(b) not in remove_ids]
         self._rebuild_table()
         self._refresh_status()
@@ -3531,6 +3542,8 @@ class MainWindow(QMainWindow):
             book, old_path, new_path = item
             try:
                 if export:
+                    if os.path.lexists(new_path):  # it appeared after the preview
+                        raise FileExistsError(new_path)
                     book.save(new_path)
                 else:
                     if os.path.normcase(os.path.abspath(old_path)) == os.path.normcase(os.path.abspath(new_path)):
@@ -3539,10 +3552,12 @@ class MainWindow(QMainWindow):
                     if book.dirty:
                         book.save()  # embed current metadata before renaming
                     previous = book.path
-                    os.rename(book.path, new_path)
+                    execute_move(book.path, new_path)  # never overwrites, also not on Linux
                     book.path = new_path
                     renamed.append((previous, new_path))
                 succeeded += 1
+            except FileExistsError:
+                errors.append(f"{os.path.basename(old_path)}: {os.path.basename(new_path)} already exists. Nothing was replaced.")
             except (EpubError, OSError) as exc:
                 errors.append(f"{os.path.basename(old_path)}: {exc}")
             except Exception:  # noqa: BLE001 - one bad book must not abort the batch (as in _save_books)
@@ -4000,8 +4015,8 @@ class MainWindow(QMainWindow):
             return
         from core.page_headers import apply_page_furniture
 
-        # Not on the Undo stack, like the other structural repairs: nothing is written until the books are saved,
-        # and the original then goes to the Recycle Bin.
+        # Not on the Undo stack, like the other structural repairs: nothing is written until the books are saved.
+        # Save All then overwrites the file and keeps no copy.
         affected_books = [target_books[i] for i in plans]
         for i, plan in plans.items():
             apply_page_furniture(target_books[i], plan)

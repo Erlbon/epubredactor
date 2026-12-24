@@ -190,3 +190,17 @@ def test_remove_from_list_drops_pending_edits_for_the_removed_books_without_an_u
     assert _book(window, "c.epub").metadata.publisher != "Gone Too"
     assert not window.undo_manager.can_undo()
     window.close()
+
+
+def test_remove_from_list_asks_when_text_is_typed_but_not_applied_and_no_keeps_it(tmp_path, monkeypatch):
+    window = _window(tmp_path)
+    _select(window, "a.epub", "b.epub")
+    _type_publisher(window, "Not Applied Yet")
+    asked = []
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: (asked.append(a[2]), QMessageBox.StandardButton.No)[1]))
+    window.remove_selected()
+    assert len(asked) == 1 and len(window.books) == 3
+    assert "Not Applied Yet" in window.tag_panel.pending_edits().values()
+    monkeypatch.undo()
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes))
+    window.close()

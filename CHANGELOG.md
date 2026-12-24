@@ -10,7 +10,10 @@
   happens to the old file and if Undo works.
 - **Some texts named a menu that does not exist.** They now name the correct one, for example
   Tools > Preferences > Tools and Paths for the Calibre folder.
-- The program works as before. Only texts changed.
+- **Remove from List asks first** if a book has changes that you did not save. Before, those changes were lost without a
+  question.
+- **Rename / Export / Move never replaces a file.** Before, an export could replace a file that appeared in the folder after
+  the preview. On Linux, a rename could do the same. Now the program leaves that file alone and tells you.
 
 ## 2026-12-11#01 -- the erlbon logo in the About box
 
