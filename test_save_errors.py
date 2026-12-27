@@ -67,7 +67,7 @@ def test_describe_save_error_path_too_long_uses_clear_message():
     exc = _FakeWinError(206)
     result = describe_save_error(exc)
     assert result == PATH_TOO_LONG_MESSAGE
-    assert "again won't help" in result.lower()
+    assert "shorter path" in result.lower()
     print("PASS: describe_save_error gives the clear, actionable message for path-too-long")
 
 
